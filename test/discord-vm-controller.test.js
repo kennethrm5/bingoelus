@@ -74,7 +74,7 @@ async function startTestApp({ configOverrides = {}, deps = {} } = {}) {
       GCP_PROJECT_ID: 'bingoelus',
       VM_ZONE: 'europe-southwest1-c',
       VM_NAME: 'bingoelus-server',
-      TASKS_LOCATION: 'europe-southwest1',
+      TASKS_LOCATION: 'europe-west1',
       TASKS_QUEUE: 'bingoelus-vm-actions',
       SERVICE_URL: 'https://controller.run.app',
       TASK_SECRET: 'super-secret-task-token',
@@ -477,6 +477,7 @@ test('deploy.sh enforces bash strict mode, passes bash -n, and supports --dry-ru
 
   const dryRun = spawnSync(bashExe, [toBashPath(DEPLOY_SH_PATH), '--dry-run'], { encoding: 'utf8' });
   assert.equal(dryRun.status, 0, `deploy.sh --dry-run failed: ${dryRun.stderr}`);
+  assert.match(dryRun.stdout, /--location=europe-west1/);
   assert.match(dryRun.stdout, /\[DRY-RUN\] gcloud run deploy bingoelus-discord-vm-controller/);
   assert.match(dryRun.stdout, /\/interactions/);
 });

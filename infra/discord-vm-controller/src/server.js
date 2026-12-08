@@ -52,7 +52,7 @@ function loadConfigFromEnv(env = process.env) {
     gcpProjectId: projectId,
     vmZone: (env.VM_ZONE || 'europe-southwest1-c').trim(),
     vmName: (env.VM_NAME || 'bingoelus-server').trim(),
-    tasksLocation: (env.TASKS_LOCATION || 'europe-southwest1').trim(),
+    tasksLocation: (env.TASKS_LOCATION || 'europe-west1').trim(),
     tasksQueue: (env.TASKS_QUEUE || 'bingoelus-vm-actions').trim(),
     serviceUrl: (env.SERVICE_URL || '').trim().replace(/\/+$/, ''),
     taskSecret: (env.TASK_SECRET || '').trim(),

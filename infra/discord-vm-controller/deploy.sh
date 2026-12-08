@@ -60,6 +60,7 @@ VM_ZONE="${VM_ZONE:-europe-southwest1-c}"
 VM_NAME="${VM_NAME:-bingoelus-server}"
 SERVICE_NAME="${CLOUD_RUN_SERVICE:-bingoelus-discord-vm-controller}"
 QUEUE_NAME="${TASKS_QUEUE:-bingoelus-vm-actions}"
+TASKS_LOCATION="${TASKS_LOCATION:-europe-west1}"
 PUBLIC_HEALTH_URL="${PUBLIC_HEALTH_URL:-https://bingoelus.online/healthz}"
 
 SA_NAME="bingoelus-vm-controller"
@@ -152,23 +153,23 @@ run_cmd gcloud iam service-accounts add-iam-policy-binding "$SA_EMAIL" \
   --role="roles/iam.serviceAccountUser" \
   --quiet >/dev/null
 
-echo "=== 3. Crear o actualizar cola Cloud Tasks (${QUEUE_NAME} @ ${REGION}) ==="
-if [[ "$DRY_RUN" -eq 1 ]] || ! gcloud tasks queues describe "$QUEUE_NAME" --location="$REGION" --project="$PROJECT_ID" >/dev/null 2>&1; then
+echo "=== 3. Crear o actualizar cola Cloud Tasks (${QUEUE_NAME} @ ${TASKS_LOCATION}) ==="
+if [[ "$DRY_RUN" -eq 1 ]] || ! gcloud tasks queues describe "$QUEUE_NAME" --location="$TASKS_LOCATION" --project="$PROJECT_ID" >/dev/null 2>&1; then
   run_cmd gcloud tasks queues create "$QUEUE_NAME" \
-    --location="$REGION" \
+    --location="$TASKS_LOCATION" \
     --project="$PROJECT_ID" \
     --max-attempts=1 \
     --max-concurrent-dispatches=1
 else
   run_cmd gcloud tasks queues update "$QUEUE_NAME" \
-    --location="$REGION" \
+    --location="$TASKS_LOCATION" \
     --project="$PROJECT_ID" \
     --max-attempts=1 \
     --max-concurrent-dispatches=1
 fi
 
 echo "=== 4. Desplegar Cloud Run (${SERVICE_NAME} @ ${REGION}) ==="
-ENV_PAIRS="^@^DISCORD_APPLICATION_ID=${DISCORD_APPLICATION_ID}@DISCORD_PUBLIC_KEY=${DISCORD_PUBLIC_KEY}@DISCORD_GUILD_ID=${DISCORD_GUILD_ID}@DISCORD_ALLOWED_ROLE_IDS=${DISCORD_ALLOWED_ROLE_IDS}@DISCORD_ALLOWED_CHANNEL_IDS=${DISCORD_ALLOWED_CHANNEL_IDS}@DISCORD_ADMIN_USER_IDS=${DISCORD_ADMIN_USER_IDS}@GCP_PROJECT_ID=${PROJECT_ID}@VM_ZONE=${VM_ZONE}@VM_NAME=${VM_NAME}@TASKS_LOCATION=${REGION}@TASKS_QUEUE=${QUEUE_NAME}@TASK_SECRET=${TASK_SECRET}@TASK_SERVICE_ACCOUNT_EMAIL=${SA_EMAIL}@PUBLIC_HEALTH_URL=${PUBLIC_HEALTH_URL}"
+ENV_PAIRS="^@^DISCORD_APPLICATION_ID=${DISCORD_APPLICATION_ID}@DISCORD_PUBLIC_KEY=${DISCORD_PUBLIC_KEY}@DISCORD_GUILD_ID=${DISCORD_GUILD_ID}@DISCORD_ALLOWED_ROLE_IDS=${DISCORD_ALLOWED_ROLE_IDS}@DISCORD_ALLOWED_CHANNEL_IDS=${DISCORD_ALLOWED_CHANNEL_IDS}@DISCORD_ADMIN_USER_IDS=${DISCORD_ADMIN_USER_IDS}@GCP_PROJECT_ID=${PROJECT_ID}@VM_ZONE=${VM_ZONE}@VM_NAME=${VM_NAME}@TASKS_LOCATION=${TASKS_LOCATION}@TASKS_QUEUE=${QUEUE_NAME}@TASK_SECRET=${TASK_SECRET}@TASK_SERVICE_ACCOUNT_EMAIL=${SA_EMAIL}@PUBLIC_HEALTH_URL=${PUBLIC_HEALTH_URL}"
 
 if [[ "$DRY_RUN" -eq 1 ]]; then
   echo "[DRY-RUN] gcloud run deploy ${SERVICE_NAME} --source ${SCRIPT_DIR} --region=${REGION} --project=${PROJECT_ID} --service-account=${SA_EMAIL} --min-instances=0 --max-instances=2 --memory=256Mi --timeout=180s --allow-unauthenticated --set-env-vars=<ENV_VARS>"
