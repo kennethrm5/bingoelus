@@ -7,7 +7,7 @@ const ED25519_SPKI_PREFIX = Buffer.from('302a300506032b6570032100', 'hex');
 const COMMAND_DEFINITION = {
   name: 'bingoelus',
   description: 'Controla el servidor de Bingoelus en Google Cloud Platform',
-  default_member_permissions: '0',
+  default_member_permissions: null,
   dm_permission: false,
   options: [
     {
