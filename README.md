@@ -158,8 +158,8 @@ cd /opt/bingoelus-repo
 bash servidor/ops/gcp/update.sh
 ```
 
-### 4. Endurecimiento de la VM y Recuperación de Emergencia
-Comandos operativos para auditar/endurecer la VM en GCP y recuperar el estado de una partida ante una caída grave (ver guía completa en [servidor/ops/README.md](servidor/ops/README.md)):
+### 4. Endurecimiento de la VM, Control desde Discord y Recuperación de Emergencia
+Comandos operativos para auditar/endurecer la VM en GCP y recuperar el estado de una partida ante una caída grave (ver guía completa en [servidor/ops/README.md](servidor/ops/README.md)), además del controlador serverless para encender/apagar la VM desde Discord con `/bingoelus` en [infra/discord-vm-controller/README.md](infra/discord-vm-controller/README.md):
 
 ```bash
 # 1. Auditar estado de seguridad y resiliencia de la VM
