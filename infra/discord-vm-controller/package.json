@@ -1,0 +1,15 @@
+{
+  "name": "bingoelus-discord-vm-controller",
+  "version": "1.0.0",
+  "description": "Controlador serverless (Cloud Run + Cloud Tasks) para encender/apagar/consultar la VM de Bingoelus desde Discord (/bingoelus)",
+  "private": true,
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "register": "node register-commands.js"
+  },
+  "dependencies": {}
+}
